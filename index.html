@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen Teórico-Algebraico — Series de Tiempo (1er Parcial)</title>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    tags: 'ams',
+    macros: {
+      RR: '{\\mathbb{R}}',
+      NN: '{\\mathbb{N}}'
+    }
+  },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #16110c;
+    --surface: #1f1710;
+    --surface2: #2a1f14;
+    --border: #40301f;
+    --accent: #f97316;
+    --accent2: #fdba74;
+    --accent-green: #a3b524;
+    --accent-amber: #eab308;
+    --accent-pink: #ef4444;
+    --text: #f2e8dc;
+    --text-muted: #b8a58d;
+    --text-dim: #7d6a54;
+    --heading: #fff3e6;
+    --box-blue: rgba(249,115,22,0.09);
+    --box-border-blue: rgba(249,115,22,0.35);
+    --box-green: rgba(163,181,36,0.08);
+    --box-border-green: rgba(163,181,36,0.35);
+    --box-amber: rgba(234,179,8,0.08);
+    --box-border-amber: rgba(234,179,8,0.32);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.16;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    text-align: center;
+    padding: 5rem 0 4rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  .cover-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+  .cover h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--heading);
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.02em;
+  }
+  .cover h1 span { color: var(--accent); }
+  .cover-sub {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+  }
+  .cover-meta {
+    margin-top: 2rem;
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .cover-meta span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 1.6rem 2rem;
+    margin-bottom: 3.5rem;
+  }
+  .toc-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .toc ol {
+    padding-left: 1.2rem;
+    counter-reset: toc;
+    list-style: none;
+  }
+  .toc li {
+    counter-increment: toc;
+    padding: 0.18rem 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero) ". ";
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 0.72rem;
+    margin-right: 0.4rem;
+  }
+  .toc a { color: inherit; text-decoration: none; transition: color 0.15s; }
+  .toc a:hover { color: var(--accent2); }
+
+  /* ── SECTIONS ── */
+  section {
+    margin-bottom: 4rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.8rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    background: var(--box-blue);
+    border: 1px solid var(--box-border-blue);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .section-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--heading);
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin: 1.8rem 0 0.8rem;
+    letter-spacing: 0.01em;
+  }
+
+  p { margin-bottom: 1rem; }
+
+  /* ── MATH DISPLAY BOXES ── */
+  .eq-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.2rem 1.6rem;
+    margin: 1.2rem 0;
+    overflow-x: auto;
+  }
+  .eq-box.highlight {
+    border-color: var(--box-border-blue);
+    background: var(--box-blue);
+    border-left: 3px solid var(--accent);
+  }
+  .eq-box.result {
+    border-color: var(--box-border-green);
+    background: var(--box-green);
+    border-left: 3px solid var(--accent-green);
+  }
+  .eq-box.warning {
+    border-color: var(--box-border-amber);
+    background: var(--box-amber);
+    border-left: 3px solid var(--accent-amber);
+  }
+  .eq-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── CALLOUTS ── */
+  .callout {
+    display: flex;
+    gap: 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  .callout-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .callout.tip { border-left: 3px solid var(--accent-green); }
+  .callout.note { border-left: 3px solid var(--accent); }
+  .callout.important { border-left: 3px solid var(--accent-pink); }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-family: 'Outfit', sans-serif;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--accent2);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.6rem 1rem;
+    border-bottom: 2px solid var(--border);
+    text-align: left;
+  }
+  td {
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── INLINE CODE ── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background: var(--surface2);
+    color: var(--accent-amber);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+  }
+
+  /* ── STEP LIST ── */
+  .steps { list-style: none; padding: 0; margin: 1rem 0; }
+  .steps li {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+    align-items: baseline;
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--bg);
+    background: var(--accent);
+    border-radius: 50%;
+    width: 1.4rem;
+    height: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 3rem 0;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── BACK TO TOP ── */
+  .back-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+    z-index: 100;
+  }
+  .back-top:hover { border-color: var(--accent); color: var(--accent); }
+
+  mjx-container { color: var(--text) !important; }
+  .MJX-TEX { font-size: 1.05em !important; }
+
+  ul { padding-left: 1.5rem; margin-bottom: 1rem; }
+  ul li { margin-bottom: 0.3rem; color: var(--text-muted); }
+
+  strong { color: var(--heading); }
+  em { color: var(--accent2); font-style: italic; }
+
+  @media (max-width: 640px) {
+    .cover h1 { font-size: 1.8rem; }
+    .wrapper { padding: 0 1rem 4rem; }
+    .section-header h2 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<!-- COVER -->
+<div class="cover">
+  <span class="cover-tag">Universidad de Buenos Aires &mdash; Facultad de Ciencias Económicas</span>
+  <h1>Estadística <span>Actuarial</span></h1>
+  <div class="cover-sub">Resumen Teórico‑Algebraico &mdash; Primer Parcial</div>
+  <div class="cover-meta">
+    <span>Prof. Rodrigo Del Rosso</span>
+    <span>Procesos Estocásticos &amp; Series de Tiempo</span>
+    <span>AR · MA · ARMA · ARIMA</span>
+    <span>Estacionariedad · Raíces Unitarias</span>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-title">Índice de Contenidos</div>
+  <ol>
+    <li><a href="#s1">Fenómenos Dinámicos y Procesos Estocásticos</a></li>
+    <li><a href="#s2">Clasificación de los Procesos Estocásticos</a></li>
+    <li><a href="#s3">Autorregresividad — Definición Estricta y Débil</a></li>
+    <li><a href="#s4">Estacionariedad</a></li>
+    <li><a href="#s5">Ergodicidad, FAS, FAC y Correlogramas</a></li>
+    <li><a href="#s6">Estacionalidad y Descomposición de Series</a></li>
+    <li><a href="#s7">Teorema de Descomposición de Wold</a></li>
+    <li><a href="#s8">Procesos Autorregresivos AR(p)</a></li>
+    <li><a href="#s9">Procesos de Medias Móviles MA(q)</a></li>
+    <li><a href="#s10">Procesos ARMA(p,q)</a></li>
+    <li><a href="#s11">Diagnóstico de Modelos</a></li>
+    <li><a href="#s12">Predicción con Modelos ARMA</a></li>
+    <li><a href="#s13">No Estacionariedad en la Varianza</a></li>
+    <li><a href="#s14">No Estacionariedad en la Media — Procesos Integrados</a></li>
+    <li><a href="#s15">Modelos ARIMA(p,d,q)</a></li>
+    <li><a href="#s16">Raíces Unitarias — Test de Dickey-Fuller</a></li>
+    <li><a href="#s17">Otros Tests de Raíces Unitarias</a></li>
+    <li><a href="#s18">Tablas Resumen — FAS, FAC y FACP</a></li>
+  </ol>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s1">
+<div class="section-header">
+  <span class="section-num">01</span>
+  <h2>Fenómenos Dinámicos y Procesos Estocásticos</h2>
+</div>
+
+<h3>1.1 Explicación de un fenómeno</h3>
+<p>Existe un conjunto infinito numerable llamado <strong>Estructura Causal</strong> de $Y$, que contiene a todos los fenómenos que afectan su comportamiento:</p>
+<div class="eq-box">
+$$\Omega(y(t)) = \{y(t), x_1(t), x_2(t), \ldots\}$$
+</div>
+<p>La explicación óptima adopta la forma:</p>
+<div class="eq-box highlight">
+$$y(t) = f[\omega(y(t))] + \varepsilon(t)$$
+</div>
+<p>Para cada $t$ no transcurrido, $\varepsilon(t)$ es una variable aleatoria y, por lo tanto, $y(t)$ también lo es. Observado desde el pasado hacia el futuro, el fenómeno tiene el aspecto de una <strong>sucesión de variables aleatorias ordenadas en el tiempo</strong>: esto es un <strong>Proceso Estocástico</strong>.</p>
+
+<h3>1.2 Explicaciones estáticas vs. dinámicas</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Tipo</th><th>Conjunto de información $\Omega(y(t))$</th><th>Curso donde se abordó</th></tr>
+<tr><td>Estática (vacía)</td><td>$\Omega(y(t)) = \varnothing$ — observaciones en igualdad de condiciones</td><td>Estadística — Teoría del Muestreo</td></tr>
+<tr><td>Estática (no vacía)</td><td>$\Omega(y(t)) = \{x(t)\}$ — variables regresoras exógenas</td><td>Estadística 2 — Regresión Múltiple</td></tr>
+<tr><td>Dinámica</td><td>$\Omega(y(t)) = \{y(t-j)\}, j \ge 0$ — realizaciones anteriores de la propia variable</td><td>Estadística Actuarial — Series de Tiempo</td></tr>
+</table>
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>En la explicación dinámica los regresores son <strong>estocásticos</strong> y están altamente correlacionados entre sí — no puede usarse la inferencia clásica, que requiere variables independientes. Se necesita un nuevo aparato de inferencia: el de Series de Tiempo.</div>
+</div>
+
+<h3>1.3 Definición de Proceso Estocástico</h3>
+<div class="eq-box result">
+  <div class="eq-label">Definición</div>
+  Un <strong>Proceso Estocástico</strong> es una secuencia de variables aleatorias ordenadas en el tiempo. La serie temporal observada es una <em>realización particular</em> de ese proceso.<br>
+  Notación: $\{y_t\}$ es la serie de tiempo, $y_t$ es el valor en el período $t$.
+</div>
+<p>Formalmente, $Y(t,\omega)$ es una función aleatoria de dos variables:</p>
+<ul>
+  <li>Para $t$ fijo: $Y(\omega) = Y(t,\omega)$ es una variable aleatoria</li>
+  <li>Para $\omega$ fijo: $Y(t) = Y(t,\omega)$ es una función del tiempo (una <em>trayectoria</em> o <em>realización</em>)</li>
+</ul>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s2">
+<div class="section-header">
+  <span class="section-num">02</span>
+  <h2>Clasificación de los Procesos Estocásticos</h2>
+</div>
+
+<h3>2.1 Según el dominio</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Dominio</th><th>Discreto</th><th>Continuo</th></tr>
+<tr><td>Del Tiempo $T$</td><td>Las variables se generan en puntos determinados del tiempo, sin aleatoriedad en el momento de generación</td><td>Las variables se generan en puntos aleatorios del tiempo — no se sabe cuándo ocurrirá</td></tr>
+<tr><td>De las Variables $\Omega(Y)$</td><td>Espacio muestral finito o infinito numerable</td><td>Espacio muestral infinito no numerable</td></tr>
+</table>
+</div>
+
+<h3>2.2 Según la dimensión</h3>
+<div class="eq-box">
+  <div class="eq-label">Unidimensional</div>
+  $$\omega(y(t)) = \{y(t-j)\} \quad (j \ge 0)$$
+  <div class="eq-label">Multidimensional (k+1 dimensiones)</div>
+  $$\omega(y(t)) = \{y(t-j),\, x_1(t-h_1),\, x_2(t-h_2), \ldots, x_k(t-h_k)\}$$
+</div>
+
+<h3>2.3 Definición Estricta vs. Débil</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Definición</th><th>Descripción</th></tr>
+<tr><td><strong>Estricta</strong></td><td>El proceso queda definido "desde adentro" — se conocen las reglas de juego, la función de probabilidad conjunta para cualquier sucesión finita de variables</td></tr>
+<tr><td><strong>Débil</strong></td><td>El proceso se define únicamente a partir de su estructura de momentos — es como observarlo "desde afuera"</td></tr>
+</table>
+</div>
+<p>Sea $[Y(t_1), Y(t_2), \ldots, Y(t_n)]$ una sucesión finita de variables del proceso. Su función de probabilidad conjunta se puede reexpresar como producto de probabilidades condicionales:</p>
+<div class="eq-box highlight">
+$$P\{[Y(t_1)\le y(t_1)] \cap \cdots \cap [Y(t_n)\le y(t_n)]\} = \prod_{j=1}^{n} P\big(Y(t_j)\le y(t_j) \,/\, Y(t_{j-1})\le y(t_{j-1}) \cap \cdots\big)$$
+</div>
+<p>Cada probabilidad condicional se denomina <strong>probabilidad de transición</strong> del proceso.</p>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>Una definición estricta es <strong>siempre preferible</strong> a una débil, pero en la práctica casi siempre se trabaja con la definición débil (a partir de los momentos), porque exigir la conjunta completa es demasiado restrictivo.</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s3">
+<div class="section-header">
+  <span class="section-num">03</span>
+  <h2>Autorregresividad — Definición Estricta y Débil</h2>
+</div>
+
+<h3>3.1 La memoria del proceso</h3>
+<p>"Todo proceso se encuentra afectado por su infinito pasado" (Landro). En algunos casos, la información sobre ese infinito pasado se resume en un conjunto finito de estados anteriores. Esto da lugar a una clasificación según la <strong>forma de la relación de dependencia</strong> entre las $Y(t)$.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Proceso</th><th>Memoria</th><th>Ejemplo típico</th></tr>
+<tr><td>AR(0)</td><td>Los resultados anteriores no afectan el comportamiento futuro. Estrictamente AR(0) si son independientes; débilmente AR(0) si son solo incorrelacionadas</td><td>Ruido Blanco (White Noise)</td></tr>
+<tr><td>AR(1) / Markov</td><td>El infinito pasado se resume estrictamente en el estado inmediato anterior</td><td>Random Walk (precios de activos)</td></tr>
+<tr><td>AR(2) / Yule</td><td>Se resume en los dos períodos anteriores</td><td>—</td></tr>
+<tr><td>AR(p)</td><td>Se resume (en forma aproximada) en las $p$ realizaciones inmediatamente anteriores</td><td>—</td></tr>
+</table>
+</div>
+
+<h3>3.2 Ruido Blanco (White Noise)</h3>
+<div class="eq-box result">
+  <div class="eq-label">Definición</div>
+  Un proceso $\{\varepsilon_t\}$ es <strong>Ruido Blanco</strong> si es IID (independiente e idénticamente distribuido) con:
+  $$E(\varepsilon_t)=0 \qquad Var(\varepsilon_t) = \sigma^2_\varepsilon < \infty \qquad Cov(\varepsilon_t,\varepsilon_s)=0 \;\; \forall t\ne s$$
+</div>
+
+<h3>3.3 Random Walk</h3>
+<p>Es el ejemplo típico de proceso AR(1) / Markoviano:</p>
+<div class="eq-box">
+$$P\big(Y(t_j)\le y(t_j)\,/\,Y(t_{j-1})\le y(t_{j-1})\big)$$
+</div>
+<p>Todo el infinito pasado queda resumido en el estado anterior. Sección posterior (§14) desarrolla en detalle sus propiedades de no estacionariedad.</p>
+
+<h3>3.4 Nomenclatura de series discretas</h3>
+<p>Al proceso continuo se le asocia una sucesión de observaciones discretas — un <strong>proceso de parámetro discreto</strong> o <strong>proceso de series cronológicas</strong>: en lugar de $\{y(t)\}$ se usa $\{y_t\}$ con $t=1,2,\ldots$</p>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s4">
+<div class="section-header">
+  <span class="section-num">04</span>
+  <h2>Estacionariedad</h2>
+</div>
+
+<h3>4.1 Idea general</h3>
+<p>Nunca podría explicarse el comportamiento de un fenómeno dinámico salvo que se exija la condición adicional de <strong>Estacionariedad</strong>: que su estructura de momentos o de probabilidades se mantenga invariante en el tiempo.</p>
+
+<h3>4.2 Estacionariedad Estricta</h3>
+<div class="eq-box result">
+  <div class="eq-label">Definición</div>
+  $\{y_t\}$ es <strong>estrictamente estacionario</strong> si las funciones de distribución conjunta $F(y_{t_1},\ldots,y_{t_k})$ y $F(y_{t_1+h},\ldots,y_{t_k+h})$ son <em>idénticas</em> para todo $h$, $k$ y para todo $t_1,\ldots,t_k$.
+</div>
+<p>Es decir, la función de distribución conjunta depende de la distancia $t_i - t_j$ que separa a las variables, pero no de $t_i$ ni $t_j$ en sí. Si $g(\cdot)$ es una función continua, $g(Y_t)$ también es estrictamente estacionario.</p>
+
+<h3>4.3 Estacionariedad Débil</h3>
+<div class="eq-box result">
+  <div class="eq-label">Definición — Débil de 2do orden</div>
+  $\{y_t\}$ es <strong>débilmente estacionario</strong> (de 2do orden) si:
+  $$\text{(i)}\; m_1(y_t)=\mu \;\;\forall t \qquad \text{(ii)}\; E(y_t^2)<\infty \qquad \text{(iii)}\; \gamma(y_{t-j};y_t)=\gamma_j(y)=\gamma_{-j}(y)$$
+</div>
+<p>Un proceso es estacionario de orden $s$ cuando sus momentos de orden $s$ (y por lo tanto todos los anteriores) son invariantes en el tiempo. Si solo se cumple (i), el proceso es débilmente estacionario de <strong>1er orden</strong>.</p>
+
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Relaciones entre definiciones:</strong> Estacionariedad estricta implica débil, salvo que se cumplan esperanza constante, varianza constante y finita y estacionariedad en las covarianzas. Si un proceso estacionario en las covarianzas es <strong>Normal</strong>, también es estrictamente estacionario (media y varianza son suficientes para definir a la Normal). La implicancia de orden $s \Rightarrow s-1$ se verifica siempre; la inversa NO se verifica.</div>
+</div>
+
+<h3>4.4 Transformaciones hacia la estacionariedad</h3>
+<p>No todos los fenómenos cumplen con la condición de estacionariedad. Sin embargo, casi siempre es posible aplicarles alguna transformación (diferenciación, Box-Cox, etc. — ver §13 y §14) que los convierta en estacionarios.</p>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s5">
+<div class="section-header">
+  <span class="section-num">05</span>
+  <h2>Ergodicidad, FAS, FAC y Correlogramas</h2>
+</div>
+
+<h3>5.1 Ergodicidad</h3>
+<p>La estacionariedad débil permite utilizar los momentos <strong>muestrales</strong> para estimar los momentos <strong>poblacionales</strong>, dado que su valor no varía según el momento de medición.</p>
+<div class="eq-box">
+$$\bar{Y}_n = \frac{\sum_{t=1}^{n} Y_t}{n} \xrightarrow{p} m(Y)$$
+</div>
+<div class="eq-box result">
+  <div class="eq-label">Definición</div>
+  Un proceso es <strong>ergódico</strong> cuando sus momentos muestrales finitos convergen a los momentos muestrales infinitos, que coinciden con los momentos poblacionales. La ergodicidad es la condición <strong>necesaria y suficiente</strong> para garantizar que la inferencia sea válida (Teorema de Birkhoff-Khinchin).
+</div>
+
+<h3>5.2 Función de Autocovarianza (FAS)</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">FAS</div>
+  $$\gamma_j(y) = E\big[(y_t - E(y_t))(y_{t-j} - E(y_{t-j}))\big] \qquad j=0,1,2,\ldots$$
+  $$\gamma_0(y) = Var(y_t) \qquad \text{(varianza del proceso)}$$
+</div>
+<p>Estimador de máxima verosimilitud:</p>
+<div class="eq-box">
+$$\hat\gamma_j(y) = \frac{1}{n}\sum_{t=1}^{n-j}\big(y_t-\bar{y}\big)\big(y_{t+j}-\bar{y}\big)$$
+</div>
+
+<h3>5.3 Función de Autocorrelación (FAC o ACF)</h3>
+<div class="eq-box result">
+  <div class="eq-label">FAC</div>
+  $$\rho_j(y) = \frac{\gamma_j(y)}{\gamma_0(y)} \qquad -1 \le \rho_j(y) \le 1 \qquad \rho_0(y)=1$$
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div><strong>Lectura del correlograma:</strong> si el proceso es estacionario de 2do orden, la FAC decrece <em>exponencialmente</em> en valor absoluto o de forma <em>sinusoidal amortiguada</em>. Si el proceso es AR(0), solo el primer valor (el propio, $j=0$) es significativo — no hay dependencia temporal que modelar. Si hay factores periódicos, la FAC presenta picos regulares (estacionalidad).</div>
+</div>
+
+<h3>5.4 Distancia entre estimadores y confiabilidad</h3>
+<p>El numerador del estimador de $\hat\rho_j$ tiene $n-j$ términos: la información contenida es asimilable a una muestra de tamaño $n-j$. Se acepta confiabilidad mientras $j \le n/4$.</p>
+<div class="eq-box">
+  <div class="eq-label">Fórmula de Bartlett (varianza aproximada del estimador)</div>
+  $$\sigma^2(\hat\rho_j(y)) \approx \frac{1}{n}\Big[1+2\sum_{i=1}^{j-1}\hat\rho_i^2(y)\Big]$$
+</div>
+<p>La varianza crece con $j$ pero a tasa decreciente (cada término sumado es positivo y menor al anterior).</p>
+
+<h3>5.5 Test Q de Box-Pierce y Ljung-Box (sobre la serie)</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">Box-Pierce</div>
+  $$H_0: \rho_1(y)=\cdots=\rho_j(y)=0 \qquad Q^{BP}_j = n\sum_{i=1}^{j}\hat\rho_i^2(y) \sim \chi^2_j$$
+  <div class="eq-label">Ljung-Box (corrige el sesgo hacia el no rechazo de BP)</div>
+  $$Q^{LB}_j = n(n+2)\sum_{i=1}^{j}\frac{\hat\rho_i^2(y)}{n-i} \sim \chi^2_j$$
+</div>
+<p>Regla de decisión (cola derecha): rechazo $H_0$ cuando el estadístico $\ge \chi^2_{1-\alpha}$.</p>
+
+<h3>5.6 Ciclos y espectro</h3>
+<p>La FAC no es la herramienta ideal para estudiar ciclos — solo <em>sugiere</em> su existencia. Para estudiarlos se aplica una transformación ortogonal que da origen al <strong>espectro</strong> del proceso. Con el correlograma se verifica si la memoria de la serie es corta (permite modelos de coyuntura) o larga.</p>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s6">
+<div class="section-header">
+  <span class="section-num">06</span>
+  <h2>Estacionalidad y Descomposición de Series</h2>
+</div>
+
+<h3>6.1 Estacionalidad</h3>
+<p>Influencia de estaciones climáticas u otros ciclos periódicos regulares. $T$ es el largo del ciclo (período). La <strong>amplitud</strong> y el <strong>período</strong> caracterizan al factor cíclico; la <strong>frecuencia</strong> es inversamente proporcional al período (ciclos largos = baja frecuencia).</p>
+
+<h3>6.2 Descomposición de series</h3>
+<div class="eq-box result">
+  <div class="eq-label">Componentes inobservables</div>
+  $$\text{Aditiva:}\quad Y_t = C_t + T_t + S_t + \varepsilon_t \qquad \text{Multiplicativa:}\quad Y_t = C_t \cdot T_t \cdot S_t \cdot \varepsilon_t$$
+</div>
+<div class="table-wrap">
+<table>
+<tr><th>Componente</th><th>Significado</th></tr>
+<tr><td>$C_t$ — Cíclico</td><td>Oscilaciones de mediano/largo plazo sin período fijo</td></tr>
+<tr><td>$T_t$ — Tendencia</td><td>Comportamiento de largo plazo, se ajusta con recta, parábola, exponencial, logística, Gompertz, etc.</td></tr>
+<tr><td>$S_t$ — Estacional</td><td>Movimiento periódico regular (ej. mensual, trimestral)</td></tr>
+<tr><td>$\varepsilon_t$ — Irregular</td><td>Componente residual no explicado</td></tr>
+</table>
+</div>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>La tendencia y la estacionalidad son los componentes más fáciles de aislar. Un ejemplo clásico es la serie de pasajeros aéreos: al aplicar una <strong>diferencia estacional</strong> y luego una diferencia regular, se obtiene una serie estacionaria.</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s7">
+<div class="section-header">
+  <span class="section-num">07</span>
+  <h2>Teorema de Descomposición de Wold</h2>
+</div>
+
+<h3>7.1 Enunciado</h3>
+<p>Herman Wold (1948) demostró que si $\{Y_t\}$ es un proceso estacionario <em>no determinista</em>, entonces para todo $t$ se puede expresar como:</p>
+<div class="eq-box result">
+  <div class="eq-label">Representación de Wold</div>
+  $$Y_t = \sum_{j=0}^{\infty}\psi_j\varepsilon_{t-j} + V_t \qquad \psi_0=1 \qquad \sum_{j=0}^{\infty}\psi_j^2<\infty \qquad \{\varepsilon_t\}: WN$$
+</div>
+<p>Cuando $V_t \to 0$, se obtiene la representación $MA(\infty)$:</p>
+<div class="eq-box highlight">
+$$Y_t = \varepsilon_t + \psi_1\varepsilon_{t-1} + \psi_2\varepsilon_{t-2} + \cdots = \psi(B)\varepsilon_t$$
+</div>
+<p>$\{\psi_j\}$ es la sucesión de ponderadores: $\psi_j$ representa la persistencia de un shock ocurrido $j$ períodos atrás.</p>
+
+<h3>7.2 Condición de estacionariedad — cuadrados sumables</h3>
+<div class="eq-box">
+$$\sum_{j=0}^{\infty}\psi_j^2 < \infty \quad\Longrightarrow\quad \text{proceso estacionario de 2do orden (en las covarianzas)}$$
+</div>
+<p>Esta condición es más objetiva que "mirar si la FAC decrece exponencialmente" — depende directamente de la convergencia del operador $\psi(B)$, no de la lectura subjetiva de un gráfico.</p>
+
+<h3>7.3 Invertibilidad — sumabilidad absoluta</h3>
+<p>Toda representación $MA(\infty)$ es siempre estacionaria (fácil de demostrar: $E(Y_t)=0$ y $\sigma^2(Y_t)=\sigma_\varepsilon^2\sum\psi_j^2$, ambos independientes de $t$). La representación $AR(\infty)$ dual es:</p>
+<div class="eq-box highlight">
+$$\pi(B)Y_t = \varepsilon_t \qquad \text{convergente si} \qquad \sum_{j=0}^{\infty}|\pi_j| < \infty \;\text{(sumabilidad absoluta)}$$
+</div>
+<div class="eq-box result">
+$$\sum_{j=0}^{\infty}|\pi_j|<\infty \;\Longrightarrow\; \sum_{j=0}^{\infty}\psi_j^2<\infty \qquad \psi(B)\pi(B)=1 \;\Rightarrow\; \pi(B)=[\psi(B)]^{-1}$$
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>Las representaciones MA se expresan en función de shocks no observables. Para operar en la práctica se necesita la representación AR, donde $Y_t$ queda en función de sus <strong>realizaciones observables</strong> anteriores. La invertibilidad es lo que garantiza el pasaje MA → AR.</div>
+</div>
+
+<h3>7.4 Metodología de Box-Jenkins</h3>
+<p>Aplicada a modelos ARMA/ARIMA para hallar el mejor ajuste de una serie:</p>
+<ol class="steps">
+  <li><span class="step-num">1</span><strong>Identificación</strong> del modelo — vía FAC/FACP</li>
+  <li><span class="step-num">2</span><strong>Estimación</strong> de parámetros</li>
+  <li><span class="step-num">3</span><strong>Diagnóstico</strong> comparativo — análisis de residuos</li>
+  <li><span class="step-num">4</span><strong>Pronóstico</strong></li>
+</ol>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s8">
+<div class="section-header">
+  <span class="section-num">08</span>
+  <h2>Procesos Autorregresivos AR(p)</h2>
+</div>
+
+<h3>8.1 De AR(∞) a AR(p)</h3>
+<p>Para que el sistema de ponderaciones $\varphi_j$ del $AR(\infty)$ sea absolutamente sumable, deben decrecer <strong>rápidamente</strong> (exponencialmente) en valor absoluto. Se trunca la representación infinita a partir de $p$: $-\varphi_j = 0$ para $j>p$, obteniendo:</p>
+<div class="eq-box result">
+  <div class="eq-label">Definición AR(p)</div>
+  $$y_t = \phi_1 y_{t-1} + \phi_2 y_{t-2} + \cdots + \phi_p y_{t-p} + \varepsilon_t \qquad \varepsilon_t: WN\sim N(0,\sigma_\varepsilon^2)$$
+  $$\Phi(B)y_t = \varepsilon_t \qquad \Phi(B)=1-\phi_1 B-\phi_2 B^2-\cdots-\phi_p B^p$$
+</div>
+<p>Cada $\phi_i$ representa la influencia del $i$-ésimo período anterior. Si el modelo es estacionario, los $\phi_i$ son decrecientes en módulo. En un $AR(p)$, los primeros $p$ valores son autorregresivos, pero no necesariamente todos significativos (ej. $y_t=\phi_1 y_{t-1}+\phi_7 y_{t-7}+\varepsilon_t$ sigue siendo un $AR(7)$).</p>
+
+<h3>8.2 Autocovarianza (FAS) del AR(p)</h3>
+<p>Multiplicando la ecuación por $y_{t-j}$ y aplicando esperanza:</p>
+<div class="eq-box">
+$$\gamma_j(y) = \phi_1\gamma_{j-1}(y)+\phi_2\gamma_{j-2}(y)+\cdots+\phi_p\gamma_{j-p}(y) \qquad j=1,2,\ldots$$
+</div>
+<p><strong>Caso AR(1):</strong> $\gamma_j(y)=\phi_1^j\sigma_y^2$. En un $AR(p)$ la FAS es <strong>infinita</strong> (nunca se anula exactamente).</p>
+
+<h3>8.3 Autocorrelación (FAC) del AR(p)</h3>
+<div class="eq-box result">
+$$\rho_j(y) = \phi_1\rho_{j-1}(y)+\phi_2\rho_{j-2}(y)+\cdots+\phi_p\rho_{j-p}(y)$$
+</div>
+<p><strong>Caso AR(1):</strong> $\rho_j(y)=\phi_1^j$ — decrece exponencialmente. En un $AR(p)$ la FAC es infinita.</p>
+
+<h3>8.4 Autocorrelación Parcial (FACP) — Sistema de Yule-Walker</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">Sistema de Yule-Walker</div>
+  $$\rho_1(y)=\phi_{1p}+\phi_{2p}\rho_1(y)+\cdots+\phi_{pp}\rho_{1-p}(y)$$
+  $$\vdots$$
+  $$\rho_p(y)=\phi_{1p}\rho_{p-1}(y)+\phi_{2p}\rho_{p-2}(y)+\cdots+\phi_{pp}$$
+</div>
+<p>Si $p=1$: $\phi_{11}=\rho_1(y)$ (se verifica para <strong>todo</strong> modelo AR o MA). Si $p=2$:</p>
+<div class="eq-box result">
+$$\phi_{22} = \frac{\rho_2(y)-\rho_1^2(y)}{1-\rho_1^2(y)}$$
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>Se verifica que $\phi_{jj}$ toma valores significativos para $j\le p$ y se anula para $j>p$ — <strong>la FACP es significativa hasta el orden del modelo, luego corta abruptamente</strong>. Esta es la pauta central para identificar el orden $p$ de un AR.</div>
+</div>
+
+<h3>8.4.1 Ilustración numérica del mecanismo de Yule-Walker</h3>
+<p>Para fijar la mecánica: si un $AR(2)$ tuviera $\phi_1=0{,}5$ y $\phi_2=0{,}3$, la FAC se obtiene resolviendo recursivamente $\rho_j=\phi_1\rho_{j-1}+\phi_2\rho_{j-2}$ a partir de $\rho_0=1$:</p>
+<div class="eq-box">
+$$\rho_1=\frac{\phi_1}{1-\phi_2}=\frac{0{,}5}{0{,}7}\approx0{,}714 \qquad \rho_2=\phi_1\rho_1+\phi_2\approx0{,}5(0{,}714)+0{,}3\approx0{,}657$$
+</div>
+<p>y con esos valores, la FACP de segundo orden confirma el corte esperado en $j=p=2$:</p>
+<div class="eq-box result">
+$$\phi_{22}=\frac{\rho_2-\rho_1^2}{1-\rho_1^2}=\frac{0{,}657-0{,}714^2}{1-0{,}714^2}=\frac{0{,}147}{0{,}490}\approx0{,}300=\phi_2 \quad\text{✓ (coincide, como debe ser)}$$
+</div>
+<p>Para $j\ge3$ el sistema de Yule-Walker seguiría dando $\phi_{jj}\approx0$: allí está el "corte" que permite leer $p=2$ en un correlograma real.</p>
+
+<h3>8.4.2 Algoritmo de Durbin-Levinson</h3>
+<p>Resolver el sistema de Yule-Walker completo para cada $p$ por separado (invirtiendo una matriz distinta cada vez) es costoso. El algoritmo de <strong>Durbin-Levinson</strong> lo resuelve en forma recursiva, aprovechando la solución de orden $p-1$ para obtener la de orden $p$:</p>
+<div class="eq-box highlight">
+  <div class="eq-label">Recursión de Durbin-Levinson</div>
+  $$\phi_{11}=\rho_1 \qquad(\text{inicialización})$$
+  $$\phi_{pp} = \frac{\rho_p-\sum_{j=1}^{p-1}\phi_{p-1,j}\,\rho_{p-j}}{1-\sum_{j=1}^{p-1}\phi_{p-1,j}\,\rho_j}$$
+  $$\phi_{p,j} = \phi_{p-1,j}-\phi_{pp}\,\phi_{p-1,p-j} \qquad j=1,\ldots,p-1$$
+</div>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>En cada paso $p$, el coeficiente $\phi_{pp}$ recién calculado <strong>es</strong> el valor que se grafica en la FACP en el rezago $p$. Es la forma en que los programas estadísticos calculan la FACP completa con una sola pasada recursiva, en lugar de resolver $p$ sistemas lineales distintos.</div>
+</div>
+
+<h3>8.5 Test de significatividad de los $\phi_{jj}$</h3>
+<div class="eq-box">
+$$H_0:\phi_{jj}=0 \quad H_1:\phi_{jj}\ne0 \qquad \hat\phi_{jj}\sim N\Big(0;\frac{1}{n}\Big) \;\Rightarrow\; Z_e=\sqrt{n}\,|\hat\phi_{jj}|\sim N(0,1)$$
+$$\text{Rechazo } H_0 \text{ si } |\hat\phi_{jj}| \ge \frac{1{,}96}{\sqrt{n}}$$
+</div>
+
+<h3>8.6 Estimación de parámetros</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Método</th><th>Idea</th><th>Propiedades</th></tr>
+<tr><td>Yule-Walker</td><td>Resuelve el sistema de ecuaciones con $\hat\rho_j$ muestrales</td><td>Asintóticamente normal y eficiente</td></tr>
+<tr><td>MCO / OLS</td><td>$\min\sum_{t=p+1}^{n}(y_t-\hat\phi_1 y_{t-1}-\cdots-\hat\phi_p y_{t-p})^2$</td><td>Asintóticos a los de YW; consistentes y eficientes si $\varepsilon_t\sim N$</td></tr>
+<tr><td>Máxima Verosimilitud</td><td>$\mathcal{L}=\frac{1}{(2\pi\sigma_\varepsilon^2)^{n/2}}e^{-\frac{1}{2\sigma_\varepsilon^2}\sum\varepsilon_t^2}$</td><td>Método paramétrico, requiere supuesto de normalidad</td></tr>
+</table>
+</div>
+<div class="eq-box highlight">
+  <div class="eq-label">Test de significatividad de los $\phi_j$ (parámetros estimados)</div>
+  $$H_0:\phi_j=0 \qquad T_e=\frac{\hat\phi_j}{\sigma(\hat\phi_j)}\sim t_{n-p} \qquad \text{Rechazo si } |T_e|\ge 2$$
+</div>
+
+<h3>8.7 Estacionariedad e Invertibilidad</h3>
+<p>De la ecuación característica $\Phi(B)=1-\phi_1 B-\cdots-\phi_p B^p=0$ se obtienen $p$ raíces $G_i$:</p>
+<div class="table-wrap">
+<table>
+<tr><th>Condición</th><th>Consecuencia</th></tr>
+<tr><td>$|G_i|>1$ ó $|G_i^{-1}|<1$</td><td>El modelo es <strong>estacionario</strong></td></tr>
+<tr><td>$|G_i|<1$ ó $|G_i^{-1}|>1$</td><td>El modelo es <strong>explosivo</strong></td></tr>
+<tr><td>$|G_i|=1$</td><td><strong>Raíz unitaria</strong>, el modelo es no estacionario (ver §16)</td></tr>
+</table>
+</div>
+<div class="eq-box result">
+  <div class="eq-label">Caso AR(1) y AR(2)</div>
+  $$AR(1):\; |\phi_1|<1$$
+  $$AR(2) \text{ — Condiciones de Liapunov}:\quad \phi_1+\phi_2<1 \qquad \phi_2-\phi_1<1 \qquad |\phi_2|<1$$
+</div>
+<div class="eq-box highlight">
+  <div class="eq-label">Caso AR(3) — generalización de las condiciones de Liapunov</div>
+  $$\phi_1+\phi_2+\phi_3<1$$
+  $$-\phi_1+\phi_2-\phi_3<1$$
+  $$\phi_3(\phi_3-\phi_1)-\phi_2<1$$
+  $$|\phi_3|<1$$
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>Estas cuatro condiciones conjuntas son necesarias y suficientes para que las tres raíces del polinomio característico de un $AR(3)$ caigan fuera del círculo unitario. Nótese el patrón: la <strong>primera</strong> condición es siempre $\sum\phi_i<1$; la <strong>última</strong> es siempre $|\phi_p|<1$; las intermedias se van complicando con productos cruzados de los coeficientes. Para $p\ge4$ el planteo algebraico deja de ser práctico a mano y se recurre a verificar numéricamente que $|G_i|>1$ para las raíces estimadas.</div>
+</div>
+<div class="eq-box">
+  <div class="eq-label">Para AR(p) genérico</div>
+  $$\text{Condición necesaria:}\;\sum_{i=1}^{p}\phi_i<1 \qquad \text{Condición suficiente:}\;\sum_{i=1}^{p}|\phi_i|<1$$
+</div>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Todo proceso AR(p) estacionario es invertible en un MA(∞)</strong> que siempre es estacionario. La invertibilidad, en el caso AR, está vinculada a la convergencia de <em>su propia representación MA</em> (no del AR mismo, que ya converge por construcción finita).</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s9">
+<div class="section-header">
+  <span class="section-num">09</span>
+  <h2>Procesos de Medias Móviles MA(q)</h2>
+</div>
+
+<h3>9.1 Definición</h3>
+<div class="eq-box result">
+  <div class="eq-label">Definición MA(q)</div>
+  $$y_t = \varepsilon_t + \theta_1\varepsilon_{t-1} + \theta_2\varepsilon_{t-2} + \cdots + \theta_q\varepsilon_{t-q} \qquad \varepsilon_t: WN\sim N(0,\sigma_\varepsilon^2)$$
+  $$y_t = \psi_\infty(B)\varepsilon_t \qquad \psi_\infty(B)=1+\theta_1B+\theta_2B^2+\cdots$$
+</div>
+<p>Cada $\theta_i$ representa la persistencia de cada shock. A diferencia de los AR, los <strong>MA tienen memoria finita</strong>.</p>
+
+<h3>9.2 Varianza y Autocovarianza (FAS)</h3>
+<div class="eq-box">
+$$\sigma^2(y_t)=\gamma_0(y) = \sigma_\varepsilon^2\sum_{j=0}^{\infty}\psi_j^2$$
+</div>
+<p><strong>Para MA(1):</strong> $y_t=\varepsilon_t-\theta_1\varepsilon_{t-1}$</p>
+<div class="eq-box result">
+$$\gamma_0(y)=\sigma_\varepsilon^2(1+\theta_1^2) \qquad \gamma_1(y)=-\theta_1\sigma_\varepsilon^2 \qquad \gamma_j(y)=0 \;\;\forall j\ge2$$
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>En un $MA(q)$ la FAS (y por lo tanto la FAC) es <strong>significativa solo hasta el orden $q$ del modelo, y luego corta abruptamente a cero</strong> — a diferencia del AR, donde nunca llega a ser exactamente cero.</div>
+</div>
+
+<h3>9.3 Autocorrelación (FAC)</h3>
+<p><strong>MA(1):</strong> $\rho_0=1$, $\rho_1(y)=\dfrac{-\theta_1}{1+\theta_1^2}$, $\rho_j(y)=0 \;\forall j\ge2$.</p>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>La FAC es única para cada modelo, pero una única FAC puede corresponder a <strong>varios modelos MA(1)</strong> distintos si $|\rho_1(y)| < 0{,}5$ (existen dos valores de $\theta_1$ que producen la misma $\rho_1$; solo uno cumple invertibilidad).</div>
+</div>
+
+<h3>9.3.1 Dualidad de raíces — de dónde sale el umbral $|\rho_1|<0{,}5$</h3>
+<p>Fijado un valor muestral $\rho_1(y)$, la relación $\rho_1=\dfrac{-\theta_1}{1+\theta_1^2}$ es <strong>cuadrática</strong> en $\theta_1$. Reordenando:</p>
+<div class="eq-box highlight">
+  <div class="eq-label">Ecuación cuadrática en $\theta_1$</div>
+  $$\rho_1\theta_1^2+\theta_1+\rho_1=0$$
+</div>
+<p>Aplicando la resolvente:</p>
+<div class="eq-box result">
+$$\theta_1 = \frac{-1\pm\sqrt{1-4\rho_1^2}}{2\rho_1}$$
+</div>
+<p>Para que existan soluciones <strong>reales</strong> debe cumplirse $1-4\rho_1^2\ge0 \Leftrightarrow |\rho_1|\le0{,}5$ — de ahí surge exactamente el umbral. Las dos raíces son siempre <strong>reciprocas entre sí</strong> ($\theta_1^{(1)}\cdot\theta_1^{(2)}=1$, por relación de Vieta ya que el término independiente y el cuadrático coinciden): una cae dentro del círculo unitario ($|\theta_1|<1$) y la otra fuera.</p>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div>Ambas raíces generan <strong>exactamente la misma FAC</strong> (son observacionalmente equivalentes a partir de los momentos), pero solo la raíz con $|\theta_1|<1$ satisface la <strong>condición de invertibilidad</strong> (§7.3, §9.6) y es la que se selecciona como estimación válida del modelo.</div>
+</div>
+
+<h3>9.4 Autocorrelación Parcial (FACP)</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">MA(1)</div>
+  $$\phi_{11}(y)=\rho_1(y)=\frac{-\theta_1}{1+\theta_1^2} \qquad \phi_{jj}(y)=\frac{-\theta_1^j(1-\theta_1^2)}{1-\theta_1^{2(j+1)}}$$
+</div>
+<p>La FACP de un $MA$ es <strong>infinita</strong> — es la imagen espejo del AR: donde el AR corta abruptamente en la FACP (§8.4), el MA corta abruptamente en la FAC.</p>
+
+<h3>9.5 Cálculo de los $\theta$ — problema no lineal</h3>
+<div class="eq-box">
+$$y_t=\varepsilon_t+\theta_1\varepsilon_{t-1} \;\Rightarrow\; \varepsilon_t = y_t + \theta_1 y_{t-1} + \theta_1^2 y_{t-2} + \cdots + \theta_1^n\varepsilon_{t-n}$$
+</div>
+<p>$f(\theta_1)=\sum\varepsilon_t^2$ es un problema <strong>no lineal</strong>: se resuelve por Newton-Raphson o Máxima Verosimilitud. <strong>Yule-Walker no aplica</strong> a MA.</p>
+
+<h3>9.6 Invertibilidad de un MA(q)</h3>
+<div class="eq-box highlight">
+$$\theta(B)\varepsilon_t = y_t \Rightarrow \varepsilon_t = \frac{1}{\theta(B)}y_t = \pi(B)y_t = \sum_{i=0}^{\infty}\pi_i\varepsilon_{t-i}$$
+</div>
+<p>Válido si $|H_i^{-1}|<1$ (raíces de $\theta(B)=0$ fuera del círculo unitario) — esta es la <strong>condición de invertibilidad</strong>. Sin ella, no puede pasarse de MA a AR.</p>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s10">
+<div class="section-header">
+  <span class="section-num">10</span>
+  <h2>Procesos ARMA(p,q)</h2>
+</div>
+
+<h3>10.1 Definición</h3>
+<div class="eq-box result">
+  <div class="eq-label">Definición ARMA(p,q)</div>
+  $$y_t-\phi_1y_{t-1}-\cdots-\phi_py_{t-p} = \varepsilon_t+\theta_1\varepsilon_{t-1}+\cdots+\theta_q\varepsilon_{t-q}$$
+  $$\Phi(B)y_t = \Theta(B)\varepsilon_t$$
+</div>
+
+<h3>10.2 Esperanza</h3>
+<div class="eq-box">
+$$\text{Sin intercepto: } E(y_t)=0 \qquad \text{Con intercepto } \delta: \; E(y_t)=\frac{\delta}{\Phi(1)}=\frac{\delta}{1-\sum_{i=1}^{p}\phi_i}$$
+</div>
+
+<h3>10.3 Estacionariedad e invertibilidad</h3>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>En un ARMA, <strong>la parte MA es siempre estacionaria</strong> — solo debe verificarse la estacionariedad de la parte AR: $|G_i|>1$ en $\Phi(B)=0$. Análogamente, la invertibilidad depende exclusivamente de las raíces de $\Theta(B)=0$.</div>
+</div>
+
+<h3>10.4 Transformaciones</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">ARMA(p,q) → MA(∞) — requiere estacionariedad ($|G_i|>1$)</div>
+  $$y_t = \frac{\Theta(B)}{\Phi(B)}\varepsilon_t = \psi(B)\varepsilon_t \qquad \Theta(B)=\Phi(B)\psi(B)$$
+</div>
+<p><strong>Ejemplo ARMA(1,1):</strong> $(1-\phi_1B)y_t=(1-\theta_1B)\varepsilon_t$</p>
+<div class="eq-box result">
+$$\psi_0=1 \qquad \psi_1=\phi_1-\theta_1 \qquad \psi_j=\phi_1^{j-1}(\phi_1-\theta_1)$$
+</div>
+<div class="eq-box highlight">
+  <div class="eq-label">ARMA(p,q) → AR(∞) — requiere invertibilidad ($|H_i|>1$)</div>
+  $$\varepsilon_t = \frac{\Phi(B)}{\Theta(B)}y_t = \pi(B)y_t \qquad \Phi(B)=\Theta(B)\pi(B)$$
+</div>
+
+<h3>10.5 FAS y FAC del ARMA(1,1)</h3>
+<div class="eq-box result">
+$$\gamma_j(y) = \begin{cases}\dfrac{1-2\theta_1\phi_1+\theta_1^2}{1-\phi_1^2}\sigma_\varepsilon^2 & j=0\\[6pt] \dfrac{(1-\phi_1\theta_1)(\phi_1-\theta_1)}{1-\phi_1^2}\sigma_\varepsilon^2 & j=1\\[6pt] \phi_1\gamma_{j-1}(y) & j\ge2\end{cases}$$
+</div>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>En un ARMA(p,q), <strong>tanto la FAS como la FAC son infinitas</strong> — no hay un corte abrupto como en el MA puro, ni un decrecimiento puro desde $j=1$ como en el AR puro. A partir de $j>q$, la recursión coincide exactamente con la del AR puro (ver Tabla Resumen, §18). El orden del modelo se determina con <strong>criterios de información</strong>, no solo mirando el correlograma.</div>
+</div>
+
+<h3>10.6 Sobreparametrización — raíces coincidentes</h3>
+<p>Si existe una raíz $G_i = H_i$ (coincide entre la parte AR y la parte MA), esa raíz se cancela: sobra una raíz en cada lado, y el modelo verdadero es en realidad $ARMA(p-1,q-1)$.</p>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s11">
+<div class="section-header">
+  <span class="section-num">11</span>
+  <h2>Diagnóstico de Modelos</h2>
+</div>
+
+<h3>11.1 $R^2$ Ajustado</h3>
+<p>El $R^2$ sin ajustar tiende a aumentar al añadir variables, incluso sin relevancia estadística — problema de <strong>sobreestimación</strong>. El $R^2$ ajustado penaliza la inclusión de regresores:</p>
+<div class="eq-box highlight">
+$$\bar{R}^2 = 1-\Big(\frac{n-1}{n-k-1}\Big)(1-R^2)$$
+</div>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div>$\bar{R}^2 \le R^2$ siempre. A diferencia del $R^2$ (entre 0 y 1), $\bar{R}^2$ puede ser <strong>negativo</strong> — cuanto más se aproxime $k$ a $n$, o cuanto menor sea $R^2$.</div>
+</div>
+
+<h3>11.2 Criterios de Información</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Criterio</th><th>Fórmula</th><th>Comentario</th></tr>
+<tr><td>Akaike (AIC)</td><td>$AIC_k=\ln(\hat\sigma_\varepsilon^2)+\dfrac{2k}{n}$</td><td>Penalización lineal en $k$; es asintóticamente <strong>eficiente</strong></td></tr>
+<tr><td>Schwarz / Bayesiano (BIC/SBC)</td><td>$BIC_k=\ln(\hat\sigma_\varepsilon^2)+\dfrac{k\ln(n)}{n}$</td><td><strong>Consistente</strong>; más conservador que AIC cuando $n>8$ (pues $\ln n>2$)</td></tr>
+<tr><td>Hannan-Quinn (HQC)</td><td>$HQC_k=\ln(\hat\sigma_\varepsilon^2)+\dfrac{2k\ln(n)}{n}$</td><td>No es asintóticamente eficiente (como BIC); solo compara modelos con la misma variable dependiente</td></tr>
+</table>
+</div>
+<div class="eq-box result">
+  <div class="eq-label">Regla de decisión — todos los criterios</div>
+  Entre modelos alternativos, se elige el de <strong>menor</strong> valor del criterio. El criterio puede tomar cualquier valor real (basta que $\hat\sigma_\varepsilon^2<1$ para que el primer término sea negativo).
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div><strong>Problema de sobreestimación con AIC:</strong> si $AIC(p_2)<AIC(p_1)$ con $p_2>p_1$ podría elegirse un modelo innecesariamente complejo. Se demuestra que $\lim_{n\to\infty}P\big(AIC(p_2)<AIC(p_1)\big)=P\big(\chi^2_{p_2-p_1}>3(p_2-p_1)\big)$.</div>
+</div>
+
+<h3>11.3 Análisis de residuos — condiciones de Gauss-Markov</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Condición</th><th>Test</th></tr>
+<tr><td>Normalidad</td><td>Jarque-Bera</td></tr>
+<tr><td>Incorrelación</td><td>Durbin-Watson · Box-Pierce · Ljung-Box</td></tr>
+<tr><td>Homocedasticidad</td><td>White</td></tr>
+</table>
+</div>
+
+<h3>11.4 Test de Jarque-Bera (Normalidad)</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">Jarque-Bera</div>
+  $$H_0:\varepsilon_t\sim N \qquad JB=\frac{n}{6}\Big[\widehat{As}^2(\hat\varepsilon_t)+\frac{(\hat K(\hat\varepsilon_t)-3)^2}{4}\Big]\sim\chi_2^2$$
+</div>
+<p>Si $H_0$ fuera exactamente verdadera, $JB=0$. Converge <em>lentamente</em>: la potencia del test es confiable recién con $n\ge 4$ cifras (miles de observaciones idealmente).</p>
+<div class="eq-box">
+$$\text{P-Value}=P(\chi_2^2>JB) \qquad \text{Rechazo } H_0 \text{ si P-Value}\le\alpha$$
+</div>
+
+<h3>11.5 Test de Durbin-Watson (Incorrelación AC(1))</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">Durbin-Watson</div>
+  $$H_0: \text{no hay AC(1)} \qquad DW \approx 2(1-\hat\rho_1(\hat\varepsilon))$$
+</div>
+<div class="table-wrap">
+<table>
+<tr><th>$\hat\rho_1(\hat\varepsilon)$</th><th>DW</th></tr>
+<tr><td>$=1$</td><td>$DW=0$</td></tr>
+<tr><td>$=0$</td><td>$DW=2$</td></tr>
+<tr><td>$=-1$</td><td>$DW=4$</td></tr>
+<tr><td>$>0$</td><td>$0<DW<2$</td></tr>
+<tr><td>$<0$</td><td>$2<DW<4$</td></tr>
+</table>
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>DW <strong>no tiene distribución exacta ni asintótica</strong> — los valores críticos de tabla provienen de simulaciones. Si el test cae en zona indefinida, conviene incrementar $n$. Si se rechaza $H_0$, se sugiere agregar $y_{t-1}$ como regresor (corrección de <strong>Cochran-Orcutt</strong>).</div>
+</div>
+
+<h3>11.6 Test de White (Homocedasticidad)</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">White</div>
+  $$H_0:\sigma^2(\varepsilon_t)=\sigma_\varepsilon^2 \text{ (homocedasticidad)}$$
+  Regresión auxiliar: $\hat\varepsilon_t^2=b_0+b_1x_t+b_2x_t^2+v_t$
+  $$W = n\cdot R^2_{\hat\varepsilon_t^2}\sim\chi^2_{k^*}$$
+</div>
+<p>Si $R^2_{\hat\varepsilon_t^2}=0$: la varianza no depende de los regresores (homocedasticidad). Regla: rechazo $H_0$ si $W\ge\chi^2_c$.</p>
+
+<h3>11.7 Test Q de Box-Pierce y Ljung-Box (sobre residuos)</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">Sobre los residuos de un ARMA(p,q) estimado</div>
+  $$H_0:\rho_1(\hat\varepsilon_t)=\cdots=\rho_j(\hat\varepsilon_t)=0$$
+  $$Q^{BP}_j=n\sum_{i=1}^{j}\hat\rho_i^2(\hat\varepsilon_t)\sim\chi^2_{j-p-q} \qquad Q^{LB}_j=n(n+2)\sum_{i=1}^{j}\frac{\hat\rho_i^2(\hat\varepsilon_t)}{n-i}\sim\chi^2_{j-p-q}$$
+</div>
+<p>Si el modelo tiene intercepto: $\chi^2_{j-p-q-1}$. Existen también los tests de Breusch-Godfrey para incorrelación de orden superior.</p>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s12">
+<div class="section-header">
+  <span class="section-num">12</span>
+  <h2>Predicción con Modelos ARMA</h2>
+</div>
+
+<h3>12.1 El problema de predicción</h3>
+<p>Con la trayectoria observada $\{y_{t-n},\ldots,y_t\}$ se busca $\hat{y}_{t+l/t}$, el <strong>predictor</strong> para el horizonte $l$:</p>
+<div class="eq-box highlight">
+  <div class="eq-label">Descomposición</div>
+  $$y_{t+l} = \hat{y}_{t+l/t} + e(l,t) \qquad e(l,t)\equiv e_{l/t} \text{ es el error de predicción}$$
+</div>
+<p>El predictor óptimo (familia $L^2$) minimiza $\sigma^2[e(l,t)]$ y resulta ser la <strong>esperanza condicional</strong>:</p>
+<div class="eq-box result">
+$$\hat{y}_{t+l/t} = E\big(y_{t+l}\,/\,y_{t-n},\ldots,y_t\big) \qquad E(\varepsilon_{t+j}/y_t) = \begin{cases}0 & j>0\\ \varepsilon_{t+j} & j\le0\end{cases}$$
+</div>
+
+<h3>12.2 Caso AR(1)</h3>
+<p>$y_t=\phi_1 y_{t-1}+\varepsilon_t$ (centrado, sin intercepto):</p>
+<div class="table-wrap">
+<table>
+<tr><th>$l$</th><th>Predictor $\hat{y}_{t+l/t}$</th><th>Error $e(l,t)$</th><th>Varianza del error</th></tr>
+<tr><td>1</td><td>$\phi_1 y_t$</td><td>$\varepsilon_{t+1}$</td><td>$\sigma_\varepsilon^2$</td></tr>
+<tr><td>2</td><td>$\phi_1^2 y_t$</td><td>$\phi_1\varepsilon_{t+1}+\varepsilon_{t+2}$</td><td>$(1+\phi_1^2)\sigma_\varepsilon^2$</td></tr>
+<tr><td>$l$ genérico</td><td>$\phi_1^l y_t$</td><td>$\sum_{j=0}^{l-1}\phi_1^j\varepsilon_{t+l-j}$</td><td>$\sigma_\varepsilon^2\dfrac{1-\phi_1^{2l}}{1-\phi_1^2}$</td></tr>
+</table>
+</div>
+<div class="eq-box result">
+$$\lim_{l\to\infty}\hat{y}_{t+l/t}=0=E(y_t) \qquad \lim_{l\to\infty}\sigma^2[e(l,t)]=\frac{\sigma_\varepsilon^2}{1-\phi_1^2}=\sigma_y^2$$
+</div>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div><strong>Vida Media</strong> (velocidad de retorno a la media en un AR(1)): $\; l^{*}=\dfrac{1}{\ln(2|\phi_1|)}$. A medida que $l$ crece, el predictor decae exponencialmente hacia $E(y_t)$ y la varianza condicionada converge a la varianza incondicionada $\sigma_y^2$ — la calidad de la predicción empeora al alejarse el horizonte.</div>
+</div>
+
+<h3>12.3 Caso MA(q)</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Horizonte</th><th>Predictor</th><th>Varianza del error</th></tr>
+<tr><td>$l\le q$</td><td>$-\theta_l\varepsilon_t-\theta_{l+1}\varepsilon_{t-1}-\cdots-\theta_q\varepsilon_{t-q+l}$</td><td>$\big(1+\theta_1^2+\cdots+\theta_{l-1}^2\big)\sigma_\varepsilon^2$</td></tr>
+<tr><td>$l>q$</td><td>$0$ (o el intercepto, si es no centrado)</td><td>$\big(1+\theta_1^2+\cdots+\theta_q^2\big)\sigma_\varepsilon^2=\sigma_y^2$</td></tr>
+</table>
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>En un MA, cuando el horizonte supera el orden $q$ del modelo, el predictor se <strong>anula de inmediato</strong> (no decae gradualmente como en el AR) y la varianza condicionada coincide exactamente con la incondicionada.</div>
+</div>
+
+<h3>12.4 Caso ARMA(1,1)</h3>
+<div class="eq-box highlight">
+$$\hat{y}_{t+1/t}=\phi_1y_t-\theta_1\varepsilon_t \qquad \hat{y}_{t+l/t}=\phi_1^{l-1}(\phi_1y_t-\theta_1\varepsilon_t)$$
+$$\lim_{l\to\infty}\sigma^2[e(l,t)] = \Big[1+\frac{(\phi_1-\theta_1)^2}{1-\phi_1^2}\Big]\sigma_\varepsilon^2 = \sigma_y^2$$
+</div>
+
+<h3>12.5 Intervalos de predicción</h3>
+<div class="eq-box result">
+  <div class="eq-label">Bajo normalidad</div>
+  $$\hat{y}_{t+l/t}\sim N\big(y_{t+l},\,\sigma[e(l,t)]\big)$$
+  $$P\Big(\hat{y}_{t+l/t}-z_{1-\alpha/2}\,\sigma[e(l,t)] \le y_{t+l} \le \hat{y}_{t+l/t}+z_{1-\alpha/2}\,\sigma[e(l,t)]\Big)=1-\alpha$$
+  $$L = 2\,z_{1-\alpha/2}\,\sigma[e(l,t)] \quad \text{(amplitud del intervalo)}$$
+</div>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div>Los intervalos de predicción ARIMA suelen ser <strong>demasiado estrechos</strong> en la práctica: solo consideran la variación en los errores, pero no la variación en la estimación de parámetros ni en la elección del orden del modelo. Para $d=0$ (estacionario) los intervalos convergen; para $d\ge1$ siguen creciendo indefinidamente con el horizonte.</div>
+</div>
+
+<h3>12.6 Métodos simples de forecasting</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Método</th><th>Fórmula</th></tr>
+<tr><td>Average</td><td>$\hat{y}_{t+h/t}=\dfrac{1}{t}\sum_{i=1}^{t}y_i$</td></tr>
+<tr><td>Naïve</td><td>$\hat{y}_{t+h/t}=y_t$ (óptimo si la serie es Random Walk)</td></tr>
+<tr><td>Seasonal Naïve</td><td>$\hat{y}_{t+h/t}=y_{t+h-m(k+1)}$ ($m$=período estacional)</td></tr>
+<tr><td>Drift</td><td>$\hat{y}_{t+h/t}=y_t+h\Big(\dfrac{y_t-y_1}{t-1}\Big)$ — recta entre 1ra y última observación</td></tr>
+</table>
+</div>
+
+<h3>12.7 Medidas de performance del pronóstico</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Medida</th><th>Fórmula</th><th>Comentario</th></tr>
+<tr><td>MAE</td><td>$\dfrac{1}{n}\sum|e_i|$</td><td>Dependiente de escala; minimizarlo &rarr; pronósticos de la <strong>mediana</strong></td></tr>
+<tr><td>RMSE</td><td>$\sqrt{\dfrac{1}{n}\sum e_i^2}$</td><td>Dependiente de escala; minimizarlo &rarr; pronósticos de la <strong>media</strong></td></tr>
+<tr><td>MAPE</td><td>$\dfrac{1}{n}\sum\Big|\dfrac{100e_i}{y_i}\Big|$</td><td>Libre de unidades; indefinido si $y_i=0$; no válido si el cero es arbitrario (ej. temperatura)</td></tr>
+<tr><td>MASE</td><td>Ver abajo</td><td>Resuelve el problema de escala del MAE/RMSE sin los problemas del MAPE</td></tr>
+</table>
+</div>
+<div class="eq-box highlight">
+  <div class="eq-label">MASE — Mean Absolute Scaled Error (Hyndman &amp; Koehler, 2006)</div>
+  $$q_i = \frac{e_i}{\dfrac{1}{n-1}\displaystyle\sum_{t=2}^{n}|y_t-y_{t-1}|} \qquad \text{(error escalado de una observación)}$$
+  $$MASE = \frac{1}{n}\sum_{i=1}^{n}|q_i|$$
+</div>
+<p>El denominador de $q_i$ es el <strong>error absoluto medio del pronóstico ingenuo (Naïve)</strong> calculado dentro de la muestra de entrenamiento — es una escala fija, no depende de $i$. Luego el MASE promedia los $|q_i|$ sobre todas las observaciones de prueba.</p>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>Interpretación directa: $MASE<1$ significa que el modelo pronostica <strong>mejor</strong>, en promedio, que el método Naïve dentro de la muestra; $MASE>1$ significa que es <strong>peor</strong>. Al ser un cociente de errores en la misma escala, permite comparar la performance de pronóstico entre series con unidades completamente distintas — algo que ni el MAE ni el RMSE permiten.</div>
+</div>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div><strong>Conjuntos de entrenamiento y prueba:</strong> el tamaño de los residuos <em>no</em> es una indicación confiable del error de pronóstico real (sobreajuste). Se separan datos de <em>entrenamiento</em> (in-sample, ~80%) y de <em>prueba</em> (out-of-sample, ~20%, al menos tan grande como el horizonte de pronóstico). La <strong>validación cruzada de series de tiempo</strong> (rolling origin) generaliza esta idea: el conjunto de entrenamiento crece y siempre precede temporalmente al conjunto de prueba — nunca se usan datos futuros para pronosticar el pasado.</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s13">
+<div class="section-header">
+  <span class="section-num">13</span>
+  <h2>No Estacionariedad en la Varianza</h2>
+</div>
+
+<h3>13.1 El problema de la heterocedasticidad</h3>
+<p>Una serie puede ser no estacionaria en la media, en la varianza, en las autocorrelaciones o en la distribución completa. Para las series heterocedásticas (muy volátiles) se aplican transformaciones que las conviertan en condicionalmente homocedásticas.</p>
+
+<h3>13.2 Transformaciones de potencia</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">Box-Cox</div>
+  $$T_\lambda(y_t) = \begin{cases}\dfrac{y_t^\lambda - 1}{\lambda} & 0<\lambda\le1\\ \ln(y_t) & \lambda=0\\ -y_t & \lambda<0\end{cases} \qquad (y_t>0)$$
+  <div class="eq-label">Tukey</div>
+  $$T_\lambda(y_t) = (y_t+c)^\lambda \qquad c \text{ tal que } y_t+c>0$$
+</div>
+<div class="table-wrap">
+<table>
+<tr><th>Transformación</th><th>Fórmula</th><th>Aplicación típica</th></tr>
+<tr><td>Wallis (logística)</td><td>$T(y_t)=\ln\Big(\dfrac{y_t}{1-y_t}\Big)$</td><td>Variables acotadas en $(0,1)$; proporciones</td></tr>
+<tr><td>Anscombe</td><td>$T(y_t)=\sqrt{y_t+3/8}$</td><td>Óptima para eliminar heterocedasticidad si $y_t\sim$ Poisson</td></tr>
+<tr><td>Fisher</td><td>$T(y_t)=\sqrt{2y_t}$</td><td>Si $y_t\sim\chi^2_r$, resulta $\approx N(\sqrt{2r-1},1)$</td></tr>
+</table>
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>El $\lambda$ óptimo se estima empíricamente (R/Python) o vía la <strong>Relación Rango-Mediana</strong>: se divide la serie en $k$ subseries, se calcula Rango y Mediana de cada una, y la forma funcional de esa relación sugiere el $\lambda$ adecuado. La transformación logarítmica no es apropiada si $y_t$ está acotada superior e inferiormente.</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s14">
+<div class="section-header">
+  <span class="section-num">14</span>
+  <h2>No Estacionariedad en la Media — Procesos Integrados</h2>
+</div>
+
+<h3>14.1 Procesos integrados $I(d)$</h3>
+<div class="eq-box result">
+  <div class="eq-label">Definición</div>
+  Un proceso es <strong>integrado de orden $d$</strong>, $\{y_t\}:I(d)$, cuando al diferenciarlo $d$ veces se obtiene un proceso estacionario. Un proceso estacionario es siempre $I(0)$. En la práctica, casi todas las series no estacionarias tienen $d\le3$.
+</div>
+<div class="eq-box">
+$$\nabla y_t = y_t-y_{t-1}=(1-B)y_t \qquad \nabla \equiv \Delta \equiv (1-B)$$
+$$\nabla^2 y_t = y_t-2y_{t-1}+y_{t-2}$$
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div><strong>Propiedad diferenciadora clave:</strong> en un proceso estacionario ARMA la FAC decrece geométricamente y se anula rápidamente. En un proceso <strong>integrado</strong> la FAC decrece <em>linealmente</em> y puede ser distinta de cero incluso para rezagos muy elevados. Existe una tercera clase de <strong>memoria larga</strong>: procesos estacionarios (representación de Wold) cuyos coeficientes $\psi_j$ decaen más lentamente que en un ARMA típico pero más rápido que un proceso integrado.</div>
+</div>
+
+<h3>14.2 Tendencia Determinística vs. Estocástica</h3>
+<div class="eq-box highlight">
+  <div class="eq-label">Tendencia Determinística — TSP (Trend Stationary Process)</div>
+  $$y_t = \phi_1y_{t-1}+\alpha+\beta t+\varepsilon_t \qquad E(y_t)=\frac{\alpha+\beta t}{1-\phi_1} \quad\text{(depende de } t\text{)}$$
+</div>
+<div class="eq-box highlight">
+  <div class="eq-label">Tendencia Estocástica — Random Walk</div>
+  $$y_t = y_{t-1}+\varepsilon_t \quad(\phi_1=1) \qquad y_t = y_0+\sum_{j=1}^{t}\varepsilon_j$$
+  $$E(y_t)=y_0 \qquad Var(y_t)=t\sigma_\varepsilon^2 \quad\text{(no estacionaria en la varianza)}$$
+</div>
+<p><strong>Con intercepto (drift):</strong> $y_t=\delta+y_{t-1}+\varepsilon_t$ ⟹ $E(y_t)=t\delta+y_0$, $Var(y_t)=t\sigma_\varepsilon^2$ — no estacionaria en media <em>y</em> varianza.</p>
+<div class="eq-box result">
+  <div class="eq-label">Diferenciando el Random Walk</div>
+  $$\nabla y_t = \varepsilon_t \qquad E(\nabla y_t)=0 \qquad Var(\nabla y_t)=\sigma_\varepsilon^2 \quad\text{(ya no hay tendencia estocástica)}$$
+</div>
+
+<div class="table-wrap">
+<table>
+<tr><th>Propiedad</th><th>Random Walk (autocorrelación)</th></tr>
+<tr><td>Autocovarianza</td><td>$\gamma_j(y) = t\sigma_\varepsilon^2$ — depende de $t$, no solo del rezago</td></tr>
+<tr><td>FAC exacta</td><td>$\rho_j(y) = 1/\sqrt{1+j/t}$</td></tr>
+<tr><td>Aprox. lineal (Taylor)</td><td>$\rho_j(y)\approx 1-\dfrac{j}{2t}$ — decrece linealmente en $j$, pendiente $-1/2t$</td></tr>
+</table>
+</div>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>Este comportamiento de la FAC del proceso integrado es el <strong>caso límite</strong> de un AR(1) cuando $\phi_1\to1$: si $\phi_1=1-\xi$ con $\xi$ pequeño, $\rho_j(y)=(1-\xi)^j\approx1-j\xi$ — la misma forma lineal.</div>
+</div>
+
+<h3>14.3 Tendencia Estocástica + Determinística</h3>
+<div class="eq-box">
+$$y_t=\alpha+\beta t+\phi_1y_{t-1}+\varepsilon_t \;\Rightarrow\; \nabla y_t=\phi_1\nabla y_{t-1}+\beta+\underbrace{\varepsilon_t-\varepsilon_{t-1}}_{MA(1)}$$
+</div>
+
+<h3>14.4 Ejemplo real — Market Share Colgate</h3>
+<p>La cuota semanal de mercado de un dentífrico muestra una clara tendencia decreciente (no estacionaria). Al tomar la primera diferencia $Z_t=\nabla Y_t$, la serie oscila alrededor de una media constante: es integrada de orden uno, $Y_t:I(1)$.</p>
+
+<h3>14.5 Series con tendencia polinómica + proceso estacionario</h3>
+<p>Toda serie que sea suma de una tendencia polinómica y un proceso estacionario es integrada. Ejemplo: $y_t=b+ct+u_t$ con $u_t:$ WN. Diferenciando:</p>
+<div class="eq-box result">
+$$\nabla y_t = c + u_t - u_{t-1} = c+\nabla u_t \quad\text{(estacionario, con }\theta_1=1\text{: MA no invertible)}$$
+</div>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div>Si una serie tiene tendencia polinómica determinística y se modela igualmente como ARIMA, se obtiene un componente MA <strong>no invertible</strong> ($\theta=1$ exacto) — señal de que hay un componente determinístico lineal en el modelo que convendría tratar explícitamente en vez de diferenciar.</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s15">
+<div class="section-header">
+  <span class="section-num">15</span>
+  <h2>Modelos ARIMA(p,d,q)</h2>
+</div>
+
+<h3>15.1 Definición</h3>
+<p>Son modelos ARMA con $d$ raíces unitarias en la parte AR:</p>
+<div class="eq-box result">
+  <div class="eq-label">Definición ARIMA(p,d,q)</div>
+  $$\big(1-\phi_1B-\cdots-\phi_{p+d}B^{p+d}\big)y_t = \phi_0+\Theta(B)\varepsilon_t \qquad G_{p+1}=\cdots=G_{p+d}=1$$
+  $$\Phi(B)\underbrace{(1-B)^d}_{\nabla^d}y_t = \phi_0+\Theta(B)\varepsilon_t \qquad z_t \equiv \nabla^d y_t$$
+</div>
+<p>El nombre proviene de "autorregresivo integrado de media móvil": llamando $z_t=\nabla^dy_t$ al proceso estacionario, la serie original se recupera <strong>integrando</strong> (sumando) $z_t$:</p>
+<div class="eq-box">
+$$y_t = \frac{1}{1-B}z_t = \sum_{j=0}^{\infty}z_{t-j} = z_t+z_{t-1}+z_{t-2}+\cdots$$
+</div>
+
+<h3>15.2 Ejemplo: ARIMA(2,1,1)</h3>
+<p>$z_t=\nabla y_t : ARMA(2,1)$. Operando:</p>
+<div class="eq-box highlight">
+$$y_t = \underbrace{(1+\phi_1)}_{\varphi_1}y_{t-1}+\underbrace{(\phi_2-\phi_1)}_{\varphi_2}y_{t-2}-\underbrace{\phi_2}_{\varphi_3}y_{t-3}+\varepsilon_t-\theta_1\varepsilon_{t-1}$$
+</div>
+<p>Se verifica $\sum\varphi_i = 1+\phi_1+\phi_2-\phi_1-\phi_2=1$: la suma de los coeficientes AR igual a 1 es la firma algebraica de <strong>al menos una raíz unitaria</strong> — esto es la base de los tests de Dickey-Fuller (§16).</p>
+
+<h3>15.3 FAC de un ARIMA</h3>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>En <strong>todos</strong> los ARIMA, la FAC decrece lentamente de forma <em>lineal</em> — nunca exponencial. Formalmente: si una raíz $G_i=1-\xi$ está muy próxima a la unidad, para $j$ grande $\rho_j(y)\approx B_i(1-j\xi)$: decrecimiento lineal con persistencia de valores positivos incluso en rezagos elevados.</div>
+</div>
+
+<h3>15.4 Sub y sobre-diferenciación</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Error</th><th>Consecuencia</th></tr>
+<tr><td>Subdiferenciación (diferenciar de menos)</td><td>Se detecta al analizar la FAC (sigue decreciendo linealmente); no causa problemas graves, solo hay que seguir diferenciando</td></tr>
+<tr><td>Sobrediferenciación (diferenciar de más)</td><td>Genera 3 problemas graves en el componente MA (ver abajo)</td></tr>
+</table>
+</div>
+<div class="eq-box warning">
+  <div class="eq-label">Ejemplo: sobrediferenciar un MA(1) ya estacionario</div>
+  $$y_t=\varepsilon_t-\theta_1\varepsilon_{t-1}=(1-\theta_1B)\varepsilon_t \qquad \nabla y_t = (1-B)(1-\theta_1B)\varepsilon_t = \big(1-(1+\theta_1)B+\theta_1B^2\big)\varepsilon_t$$
+  $$\varphi_1^*=1+\theta_1 \qquad \varphi_2^*=-\theta_1 \qquad \varphi_1^*+\varphi_2^*=1$$
+</div>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Los tres problemas de sobrediferenciar:</strong>
+  <br>1) Se pierde la <strong>parsimonia</strong> (existía un modelo más simple).
+  <br>2) Se pierde la <strong>invertibilidad</strong> (aquí, ni por raíces ni por Liapunov, porque $\varphi_1^*+\varphi_2^*=1$ exactamente).
+  <br>3) <strong>Aumenta la varianza</strong> del proceso: $\sigma_y^2=(1+\theta_1^2)\sigma_\varepsilon^2$ vs. $\sigma_{\nabla y}^2=(1+\varphi_1^{*2}+\varphi_2^{*2})\sigma_\varepsilon^2 > \sigma_y^2$.</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s16">
+<div class="section-header">
+  <span class="section-num">16</span>
+  <h2>Raíces Unitarias — Test de Dickey-Fuller</h2>
+</div>
+
+<h3>16.1 El problema del test tradicional</h3>
+<p>Para $y_t:AR(1)$, un test de significatividad individual clásico sobre $\phi_1=1$ tiene la <strong>particularidad de que lo que se quiere probar va en la hipótesis nula</strong>:</p>
+<div class="eq-box warning">
+$$H_0:\phi_1=1 \qquad H_1:\phi_1<1 \qquad T_e=\frac{\hat\phi_1-\phi_1}{\hat\sigma(\hat\phi_1)}\sim t_{n-1}$$
+</div>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div>Este test <strong>no es adecuado</strong>: tiende a rechazar $H_0$ (concluir estacionariedad) aun cuando la serie no lo sea, porque la distribución verdadera del estimador bajo raíz unitaria no es la $t$ de Student.</div>
+</div>
+
+<h3>16.2 La Ecuación de Dickey-Fuller</h3>
+<p>Dickey y Fuller (1979) propusieron testear el coeficiente que acompaña al nivel rezagado, reescribiendo la ecuación:</p>
+<div class="eq-box highlight">
+  <div class="eq-label">Derivación</div>
+  $$y_t=\phi_1y_{t-1}+\varepsilon_t \;\Rightarrow\; y_t-y_{t-1}=(\phi_1-1)y_{t-1}+\varepsilon_t \;\Rightarrow\; \nabla y_t=(\phi_1-1)y_{t-1}+\varepsilon_t$$
+</div>
+<div class="eq-box result">
+  <div class="eq-label">Hipótesis del Test de Dickey-Fuller</div>
+  $$H_0:\phi_1-1=0 \;\text{("No Estacionario", Raíz Unitaria)} \qquad H_1:\phi_1-1<0 \;\text{("Estacionario")}$$
+</div>
+<p>El estadístico converge a una distribución especial $\tau$ (no a la $t$ de Student):</p>
+<div class="eq-box highlight">
+$$\tau_e = \frac{\hat\phi_1-\phi_1}{\hat\sigma(\hat\phi_1)} \;\longrightarrow\; \frac{\int_0^1 B(t)\,dt}{\sqrt{\int_0^1[B(t)]^2\,dt}}$$
+</div>
+<p>Donde $B(t)$ es un <strong>Movimiento Browniano</strong>: $B(t)\sim N$, $B(0)=0$, $Var[B(t)]=t$, $\gamma[B(t);B(j)]=t-j$. Dickey y Fuller tabularon esta distribución límite por simulación de Monte Carlo. El estadístico está <strong>sesgado a la izquierda</strong> del cero esperado de la t-Student.</p>
+
+<h3>16.3 Regla de decisión y componentes determinísticos</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Especificación</th><th>Ecuación</th><th>Regla de decisión</th></tr>
+<tr><td><strong>None</strong> (sin intercepto ni tendencia)</td><td>$\nabla y_t=(\phi_1-1)y_{t-1}+\varepsilon_t$</td><td>Rechazo $H_0$ si $\tau_e\le\tau$</td></tr>
+<tr><td><strong>Drift</strong> (con intercepto)</td><td>$\nabla y_t=a_0+(\phi_1-1)y_{t-1}+\varepsilon_t$</td><td>Rechazo $H_0$ si $\tau_e\le\tau_\mu$, con $\tau_\mu<\tau$</td></tr>
+<tr><td><strong>Trend</strong> (intercepto + tendencia) — ADF</td><td>$\nabla y_t=a_0+a_1t+(\phi_1-1)y_{t-1}+\varepsilon_t$</td><td>Rechazo $H_0$ si $\tau_e\le\tau_\tau$, con $\tau_\tau<\tau_\mu<\tau$</td></tr>
+</table>
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>Los valores críticos dependen de: (i) el tamaño de muestra $n$, (ii) los componentes determinísticos incluidos, y (iii) el nivel de significación. A esta última versión (con intercepto y tendencia) se la llama <strong>Dickey-Fuller Aumentado (ADF)</strong>.</div>
+</div>
+
+<h3>16.3.1 Valores críticos tabulados (Fuller / Dickey-Fuller)</h3>
+<p>Los valores surgen de simulaciones de Monte Carlo sobre la distribución límite del Movimiento Browniano (§16.2) y dependen del tamaño de muestra $n$. Se reproducen los valores asintóticos y para tamaños finitos más usados en la práctica:</p>
+<div class="table-wrap">
+<table>
+<tr><th>$n$</th><th colspan="3">None ($\tau$)</th><th colspan="3">Drift ($\tau_\mu$)</th><th colspan="3">Trend ($\tau_\tau$)</th></tr>
+<tr><th></th><th>1%</th><th>5%</th><th>10%</th><th>1%</th><th>5%</th><th>10%</th><th>1%</th><th>5%</th><th>10%</th></tr>
+<tr><td>25</td><td>-2,66</td><td>-1,95</td><td>-1,60</td><td>-3,75</td><td>-3,00</td><td>-2,63</td><td>-4,38</td><td>-3,60</td><td>-3,24</td></tr>
+<tr><td>50</td><td>-2,62</td><td>-1,95</td><td>-1,61</td><td>-3,58</td><td>-2,93</td><td>-2,60</td><td>-4,15</td><td>-3,50</td><td>-3,18</td></tr>
+<tr><td>100</td><td>-2,60</td><td>-1,95</td><td>-1,61</td><td>-3,51</td><td>-2,89</td><td>-2,58</td><td>-4,04</td><td>-3,45</td><td>-3,15</td></tr>
+<tr><td>250</td><td>-2,58</td><td>-1,95</td><td>-1,62</td><td>-3,46</td><td>-2,88</td><td>-2,57</td><td>-3,99</td><td>-3,43</td><td>-3,13</td></tr>
+<tr><td>500</td><td>-2,58</td><td>-1,95</td><td>-1,62</td><td>-3,44</td><td>-2,87</td><td>-2,57</td><td>-3,98</td><td>-3,42</td><td>-3,13</td></tr>
+<tr><td>$\infty$</td><td>-2,58</td><td>-1,95</td><td>-1,62</td><td>-3,43</td><td>-2,86</td><td>-2,57</td><td>-3,96</td><td>-3,41</td><td>-3,12</td></tr>
+</table>
+</div>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Cómo leer la tabla:</strong> se compara el estadístico calculado $\tau_e$ (o $\tau_\mu^e$, $\tau_\tau^e$) contra el valor crítico correspondiente a la fila de $n$ y la columna del nivel de significación elegido. Al ser un test de cola izquierda, se rechaza $H_0$ (raíz unitaria) cuando el estadístico calculado es <strong>menor o igual</strong> (más negativo) que el valor crítico. Nótese que los valores críticos de Trend son siempre más negativos que los de Drift, y éstos más negativos que los de None ($\tau_\tau<\tau_\mu<\tau$) — agregar componentes determinísticos exige una evidencia más fuerte para rechazar la raíz unitaria.</div>
+</div>
+
+<h3>16.4 Generalización a AR(p)</h3>
+<p>Condición necesaria y suficiente para <strong>al menos una raíz unitaria</strong> en un AR(p): $\sum_{i=1}^{p}\phi_i=1$. Operando "artesanalmente" para introducir esta condición:</p>
+<div class="eq-box highlight">
+  <div class="eq-label">Ecuación de Dickey-Fuller para AR(p)</div>
+  $$\nabla y_t = (\phi_1^*-1)y_{t-1} - \sum_{j=1}^{p-1}\phi_{j+1}^*\nabla y_{t-j} + \varepsilon_t \qquad \phi_j^*=\sum_{i=j}^{p}\phi_i$$
+  $$H_0:\phi_1^*-1=0 \qquad H_1:\phi_1^*-1<0 \qquad \tau_e=\frac{\phi_1^*-1}{\hat\sigma(\phi_1^*)}\sim\tau$$
+</div>
+
+<h3>16.5 Raíces unitarias múltiples — test secuencial</h3>
+<p>Si se sospechan $d$ raíces unitarias, se testea <strong>secuencialmente</strong> de mayor a menor orden: primero $d$, luego $d-1$, y así hasta 1.</p>
+<ol class="steps">
+  <li><span class="step-num">1</span>Testear presencia de $d$ raíces unitarias. Si <strong>no</strong> se rechaza $H_0$: la serie tiene $d$ raíces, diferenciar $d$ veces.</li>
+  <li><span class="step-num">2</span>Si se rechaza, testear $d-1$ raíces. Si no se rechaza: la serie es $I(d-1)$.</li>
+  <li><span class="step-num">3</span>Continuar así hasta testear 1 raíz unitaria; si se rechaza en ese último paso, la serie es estacionaria $I(0)$.</li>
+</ol>
+<div class="eq-box">
+  <div class="eq-label">Test de 2 raíces unitarias</div>
+  $$\nabla^2y_t=(\phi_1^{**}-1)\nabla y_{t-1}-\sum_{j=1}^{p-1}\phi_{j+1}^{**}\nabla^2y_{t-j}+\varepsilon_t$$
+  $$H_0:\phi_1^{**}-1=0 \;(I(2)) \qquad H_1:\phi_1^{**}-1<0 \;(I(1)\text{ ó } I(0))$$
+</div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s17">
+<div class="section-header">
+  <span class="section-num">17</span>
+  <h2>Otros Tests de Raíces Unitarias</h2>
+</div>
+
+<h3>17.1 Test de Phillips-Perron</h3>
+<p>Conjetura conjunta sobre los coeficientes de la ecuación de DF Aumentada:</p>
+<div class="eq-box highlight">
+$$\nabla y_t = a_0+a_1t+(\phi_1-1)y_{t-1}+\varepsilon_t$$
+$$H_0: a_0=a_1=\phi_1-1=0 \qquad H_1: \text{no específica}$$
+</div>
+<p>Su aporte principal es admitir <strong>heterocedasticidad</strong> en $\varepsilon_t$ (a diferencia del DF/ADF clásico).</p>
+
+<h3>17.2 Test de Said-Dickey (1984)</h3>
+<p>Propone aproximar un $ARIMA(p,1,q)$ desconocido mediante una representación puramente autorregresiva $ARIMA(p^*,1,0)$, encontrando el $p^*$ óptimo con <strong>criterios de información</strong> (AIC, SBC), y luego aplicando la ecuación de DF estándar sobre ese $p^*$:</p>
+<div class="eq-box result">
+$$\nabla y_t = (\phi_1^*-1)y_{t-1}-\sum_{j=1}^{p^*}\phi_{j+1}^*\nabla y_{t-j}+\varepsilon_t$$
+</div>
+<p>Ventaja: no requiere especificar de antemano el orden $q$ de la parte MA del proceso.</p>
+
+<h3>17.3 Test de KPSS</h3>
+<div class="callout important">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Invierte las hipótesis</strong> respecto a Dickey-Fuller: la hipótesis nula de KPSS es <strong>estacionariedad de tendencia</strong> (trend-stationarity), y la alternativa es la presencia de raíz unitaria. Se usa como <strong>complemento</strong> de los tests DF/ADF: combinando ambos enfoques se pueden distinguir series claramente estacionarias, series con raíz unitaria, y series donde los datos no son suficientemente informativos.</div>
+</div>
+<p>Diferencia conceptual clave: en un proceso <strong>estacionario de tendencia</strong>, un choque es <em>transitorio</em> (la serie retorna a la tendencia). En un proceso con <strong>raíz unitaria</strong>, el choque tiene <em>impacto permanente</em> sobre el nivel — no hay reversión.</p>
+
+<h3>17.4 Test de Zivot & Andrews (1992)</h3>
+<p>Perron (1989) mostró que los tests tradicionales (DF, ADF, Phillips-Perron) tienen dificultad para distinguir una raíz unitaria de una serie <strong>estacionaria con cambio estructural</strong>: al estar sesgados hacia el no-rechazo de raíz unitaria, rechazan incorrectamente la estacionariedad cuando en realidad hay un quiebre.</p>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>Zivot & Andrews determinan la <strong>fecha del quiebre estructural en forma endógena</strong> (no exógena/impuesta), permitiendo asociarla a un evento particular (crisis, política, guerra). $H_0$: la serie tiene raíz unitaria <em>con</em> quiebre(s) estructural(es); $H_1$: es estacionaria <em>con</em> quiebre(s). Se rechaza $H_0$ si el estadístico $t$ es menor al valor crítico tabulado (test de cola izquierda).</div>
+</div>
+
+<h3>17.5 Comparación general</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Test</th><th>$H_0$</th><th>Particularidad</th></tr>
+<tr><td>Dickey-Fuller / ADF</td><td>Raíz unitaria</td><td>Estándar; distingue None/Drift/Trend</td></tr>
+<tr><td>Phillips-Perron</td><td>Raíz unitaria (conjunta)</td><td>Robusto a heterocedasticidad</td></tr>
+<tr><td>Said-Dickey</td><td>Raíz unitaria</td><td>Aproxima el ARMA por un AR de orden óptimo (Criterios de Información)</td></tr>
+<tr><td>KPSS</td><td>Estacionariedad de tendencia</td><td>Invierte los roles de $H_0$/$H_1$ respecto de DF</td></tr>
+<tr><td>Zivot-Andrews</td><td>Raíz unitaria con quiebre</td><td>Determina el quiebre estructural endógenamente</td></tr>
+</table>
+</div>
+</section>
+
+<div class="divider">TABLAS RESUMEN</div>
+
+<!-- ══════════════════════════════════════ -->
+<section id="s18">
+<div class="section-header">
+  <span class="section-num">18</span>
+  <h2>Tablas Resumen — FAS, FAC y FACP</h2>
+</div>
+
+<h3>18.1 Regla general</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Propiedad</th><th>Descripción</th></tr>
+<tr><td>$\rho(k)$ siempre</td><td>$\rho(k) = \gamma(k)/\gamma(0)$</td></tr>
+<tr><td>AR(p): $k>0$</td><td>$\gamma(k)=\phi_1\gamma(k{-}1)+\cdots+\phi_p\gamma(k{-}p)$ (Yule-Walker)</td></tr>
+<tr><td>MA(q): $k>q$</td><td>$\gamma(k)=0$ y $\rho(k)=0$ — corte abrupto en la FAC</td></tr>
+<tr><td>ARMA(p,q): $k>q$</td><td>$\gamma(k)=\phi_1\gamma(k{-}1)+\cdots+\phi_p\gamma(k{-}p)$ (igual que AR puro)</td></tr>
+<tr><td>ARMA(p,q): $k\le q$</td><td>Yule-Walker extendidas — incluyen términos $\sigma^2\theta_j$ (la parte MA afecta los primeros $q$ rezagos)</td></tr>
+</table>
+</div>
+
+<h3>18.2 Modelos AR — FAS y FAC exactas</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Modelo</th><th>$k$</th><th>$\gamma(k)$ — FAS</th><th>$\rho(k)$ — FAC</th></tr>
+<tr><td rowspan="2">AR(1): $y_t=\phi y_{t-1}+\varepsilon_t$</td><td>0</td><td>$\sigma^2/(1-\phi^2)$</td><td>1</td></tr>
+<tr><td>$k\ge1$</td><td>$\phi^k\cdot\gamma(0)$</td><td>$\phi^k$</td></tr>
+<tr><td rowspan="3">AR(2): $y_t=\phi_1y_{t-1}+\phi_2y_{t-2}+\varepsilon_t$</td><td>0</td><td>$\phi_1\gamma(1)+\phi_2\gamma(2)+\sigma^2$</td><td>1</td></tr>
+<tr><td>1</td><td>$\phi_1\gamma(0)+\phi_2\gamma(1)$</td><td>$\phi_1/(1-\phi_2)$</td></tr>
+<tr><td>$k\ge2$</td><td>$\phi_1\gamma(k{-}1)+\phi_2\gamma(k{-}2)$</td><td>$\phi_1\rho(k{-}1)+\phi_2\rho(k{-}2)$</td></tr>
+<tr><td rowspan="4">AR(3)</td><td>0</td><td>$\phi_1\gamma(1)+\phi_2\gamma(2)+\phi_3\gamma(3)+\sigma^2$</td><td>1</td></tr>
+<tr><td>1</td><td>$\phi_1\gamma(0)+\phi_2\gamma(1)+\phi_3\gamma(2)$</td><td>$\phi_1\rho(0)+\phi_2\rho(1)+\phi_3\rho(2)$</td></tr>
+<tr><td>2</td><td>$\phi_1\gamma(1)+\phi_2\gamma(0)+\phi_3\gamma(1)$</td><td>$\phi_1\rho(1)+\phi_2\rho(0)+\phi_3\rho(1)$</td></tr>
+<tr><td>$k\ge3$</td><td>$\phi_1\gamma(k{-}1)+\phi_2\gamma(k{-}2)+\phi_3\gamma(k{-}3)$</td><td>$\phi_1\rho(k{-}1)+\phi_2\rho(k{-}2)+\phi_3\rho(k{-}3)$</td></tr>
+</table>
+</div>
+<div class="callout note">
+  <span class="callout-icon">📌</span>
+  <div>$\gamma(0)$ de cualquier AR(p) se obtiene resolviendo el <strong>sistema de Yule-Walker completo</strong> (las ecuaciones de $k=0,1,\ldots,p-1$ en simultáneo).</div>
+</div>
+
+<h3>18.3 Modelos MA — FAS y FAC exactas (corte abrupto)</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Modelo</th><th>$k$</th><th>$\gamma(k)$ — FAS</th><th>$\rho(k)$ — FAC</th></tr>
+<tr><td rowspan="3">MA(1): $y_t=\varepsilon_t+\theta_1\varepsilon_{t-1}$</td><td>0</td><td>$(1+\theta_1^2)\sigma^2$</td><td>1</td></tr>
+<tr><td>1</td><td>$\theta_1\sigma^2$</td><td>$\theta_1/(1+\theta_1^2)$</td></tr>
+<tr><td>$k\ge2$</td><td>0</td><td>0</td></tr>
+<tr><td rowspan="4">MA(2)</td><td>0</td><td>$(1+\theta_1^2+\theta_2^2)\sigma^2$</td><td>1</td></tr>
+<tr><td>1</td><td>$\theta_1(1+\theta_2)\sigma^2$</td><td>$\theta_1(1+\theta_2)/(1+\theta_1^2+\theta_2^2)$</td></tr>
+<tr><td>2</td><td>$\theta_2\sigma^2$</td><td>$\theta_2/(1+\theta_1^2+\theta_2^2)$</td></tr>
+<tr><td>$k\ge3$</td><td>0</td><td>0</td></tr>
+<tr><td rowspan="5">MA(3)</td><td>0</td><td>$(1+\theta_1^2+\theta_2^2+\theta_3^2)\sigma^2$</td><td>1</td></tr>
+<tr><td>1</td><td>$(\theta_1+\theta_1\theta_2+\theta_2\theta_3)\sigma^2$</td><td>$\gamma(1)/\gamma(0)$</td></tr>
+<tr><td>2</td><td>$(\theta_2+\theta_1\theta_3)\sigma^2$</td><td>$\gamma(2)/\gamma(0)$</td></tr>
+<tr><td>3</td><td>$\theta_3\sigma^2$</td><td>$\gamma(3)/\gamma(0)$</td></tr>
+<tr><td>$k\ge4$</td><td>0</td><td>0</td></tr>
+</table>
+</div>
+
+<h3>18.4 Modelos ARMA — la clave: $k>q$ se comporta como AR puro</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Modelo</th><th>$k$</th><th>$\gamma(k)$ — FAS</th><th>$\rho(k)$ — FAC</th></tr>
+<tr><td rowspan="3">ARMA(1,1): $y_t=\phi y_{t-1}+\varepsilon_t+\theta\varepsilon_{t-1}$</td><td>0</td><td>$\dfrac{1-2\phi\theta+\theta^2}{1-\phi^2}\sigma^2$</td><td>1</td></tr>
+<tr><td>1</td><td>$\dfrac{(1-\phi\theta)(\phi-\theta)}{1-\phi^2}\sigma^2$</td><td>$\dfrac{(1-\phi\theta)(\phi-\theta)}{1-2\phi\theta+\theta^2}$</td></tr>
+<tr><td>$k\ge2$</td><td>$\phi^{k-1}\gamma(1)$</td><td>$\phi^{k-1}\rho(1)$</td></tr>
+<tr><td rowspan="4">ARMA(1,2)</td><td>0</td><td>Sistema YW extendido</td><td>1</td></tr>
+<tr><td>1</td><td>$\phi\gamma(0)-(1+\phi\theta_2)\theta_1\sigma^2-\theta_1\theta_2\sigma^2$</td><td>$\gamma(1)/\gamma(0)$</td></tr>
+<tr><td>2</td><td>$\phi\gamma(1)-\theta_2\sigma^2$</td><td>$\gamma(2)/\gamma(0)$</td></tr>
+<tr><td>$k\ge3$</td><td>$\phi\cdot\gamma(k{-}1)$</td><td>$\phi\cdot\rho(k{-}1)$</td></tr>
+<tr><td rowspan="4">ARMA(2,1)</td><td>0</td><td>Sistema YW extendido</td><td>1</td></tr>
+<tr><td>1</td><td>$\phi_1\gamma(0)+\phi_2\gamma(1)-(1-\phi_1\theta_1)\sigma^2$</td><td>$\gamma(1)/\gamma(0)$</td></tr>
+<tr><td>2</td><td>$\phi_1\gamma(1)+\phi_2\gamma(0)-\theta_1\phi_2\sigma^2$</td><td>$\gamma(2)/\gamma(0)$</td></tr>
+<tr><td>$k\ge3$</td><td>$\phi_1\gamma(k{-}1)+\phi_2\gamma(k{-}2)$</td><td>$\phi_1\rho(k{-}1)+\phi_2\rho(k{-}2)$</td></tr>
+</table>
+</div>
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>Para ARMA de órdenes más altos — $(2,2),(3,1),(3,2),(3,3)$, etc. — la lógica es idéntica: se resuelve un sistema de Yule-Walker extendido para $k\le q$ (con términos cruzados $\sigma^2\theta_j$), y para $k>q$ la recursión colapsa exactamente a la del AR puro de igual orden $p$: $\gamma(k)=\phi_1\gamma(k{-}1)+\cdots+\phi_p\gamma(k{-}p)$.</div>
+</div>
+
+<h3>18.5 Patrón de comportamiento — FAC y FACP</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Modelo</th><th>FAC $\rho(k)$</th><th>FACP $\phi_{kk}$</th></tr>
+<tr><td>AR(p)</td><td>Decae exponencial o sinusoidal (infinita)</td><td><strong>Corte abrupto</strong> en $k=p$</td></tr>
+<tr><td>MA(q)</td><td><strong>Corte abrupto</strong> en $k=q$</td><td>Decae exponencial o sinusoidal (infinita)</td></tr>
+<tr><td>ARMA(p,q)</td><td>Decae (infinita) a partir de $k=q$</td><td>Decae (infinita) a partir de $k=p$</td></tr>
+<tr><td>Integrado $I(d)$, $d\ge1$</td><td>Decae <strong>linealmente</strong>, muy lento</td><td>—</td></tr>
+</table>
+</div>
+
+<h3>18.6 Criterios de Información — comparación rápida</h3>
+<div class="table-wrap">
+<table>
+<tr><th>Criterio</th><th>Penalización</th><th>Propiedad asintótica</th><th>Uso recomendado</th></tr>
+<tr><td>AIC</td><td>$2k/n$ (liviana)</td><td>Eficiente</td><td>Predicción; puede sobreestimar el orden</td></tr>
+<tr><td>BIC/SBC</td><td>$k\ln(n)/n$ (más pesada si $n>8$)</td><td>Consistente</td><td>Identificación del verdadero modelo generador</td></tr>
+<tr><td>HQC</td><td>$2k\ln(n)/n$ (intermedia/alta)</td><td>Ni eficiente ni consistente en igual medida</td><td>Comparar modelos con idéntica variable dependiente</td></tr>
+</table>
+</div>
+
+<h3>18.7 Diagrama de decisión — Estacionariedad y Raíces Unitarias</h3>
+<ol class="steps">
+  <li><span class="step-num">1</span>Graficar la serie y su correlograma (FAC). Decaimiento exponencial/sinusoidal &rarr; sospecha ARMA estacionario. Decaimiento lineal y lento &rarr; sospecha proceso integrado.</li>
+  <li><span class="step-num">2</span>Aplicar Test de Dickey-Fuller (Aumentado) eligiendo la especificación correcta (None/Drift/Trend) según si hay intercepto y/o tendencia visible.</li>
+  <li><span class="step-num">3</span>Si se sospechan múltiples raíces unitarias, testear secuencialmente de mayor a menor orden ($d$, luego $d-1$, ...).</li>
+  <li><span class="step-num">4</span>Diferenciar tantas veces como raíces unitarias no rechazadas (evitar sobre y sub-diferenciar).</li>
+  <li><span class="step-num">5</span>Sobre la serie ya estacionaria, identificar $p$ y $q$ vía FAC/FACP y confirmar con criterios de información (AIC/BIC/HQC).</li>
+  <li><span class="step-num">6</span>Estimar (MCO/MV), diagnosticar residuos (Jarque-Bera, Ljung-Box, White/Durbin-Watson) y, si todo es satisfactorio, pronosticar con intervalos de confianza.</li>
+</ol>
+
+</section>
+
+<div class="divider">FIN DEL RESUMEN</div>
+
+</div><!-- /wrapper -->
+
+<a href="#" class="back-top">↑ TOP</a>
+
+</body>
+</html>
